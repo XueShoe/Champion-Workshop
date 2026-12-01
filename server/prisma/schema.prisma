@@ -1,0 +1,61 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  Assassin
+  Fighter
+  Mage
+  Marksman
+  Support
+  Tank
+}
+
+enum AbilitySlot {
+  Passive
+  Q
+  W
+  E
+  R
+}
+
+model Champion {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  title        String   @db.VarChar(100)
+  role         Role
+  lore         String   @db.Text
+  splashArtUrl String?  @db.VarChar(500)
+
+  stats        Json     @default("{}")
+
+  abilities    Ability[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Ability {
+  id          Int         @id @default(autoincrement())
+  slot        AbilitySlot
+  name        String      @db.VarChar(100)
+  description String      @db.Text
+  details     String?     @db.VarChar(200) // "CD, Cost, Range, etc"
+  scaling     String?     @db.VarChar(200) 
+
+  championId  Int
+
+  // delete champion = delete its abilities
+  champion    Champion    @relation(fields: [championId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([championId, slot])
+}
